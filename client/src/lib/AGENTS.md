@@ -15,7 +15,8 @@ Small pure functions with no React and no CSS, so `client/tests/` can run them i
 | `cx.ts` | `cx(...)` joins class names and skips false values. |
 | `listAdd.ts` | Add bar logic: the store choice, where the next entry will land, and the `POST /api/list` body. |
 | `listEntry.ts` | Entry row text and line total, the entry sheet's draft, and the `PATCH` body with only changed fields. |
-| `listGroups.ts` | Groups entries by store (Anywhere first), counts and totals, the summary line, and pending check marks. |
+| `listGroups.ts` | Groups entries by store (Anywhere first), counts and totals, the summary line, store filtering, and pending check marks. |
+| `listPrices.ts` | Remembered per-store price lookup and cheapest-store hint for the quick move sheet. |
 | `itemsCatalog.ts` | Items page search filter, letter headings, the count label and item name validation. |
 | `itemsDrafts.ts` | Draft store and one-at-a-time queue for item sheet fields that save by themselves. |
 | `storesForm.ts` | Store name validation, the store `PATCH` body with only changed fields, and the swatch initial. |

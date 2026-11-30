@@ -13,6 +13,7 @@ Unit tests for the pure modules in `client/src/`. They run in Node with no brows
 | `listAdd.test.ts` | Add bar logic: the default store link, the request body per store choice, and where an entry lands. |
 | `listEntry.test.ts` | Entry row text and totals, name validation, and the `PATCH` body the entry sheet sends. |
 | `listGroups.test.ts` | Grouping by store, group order, counts and totals, the summary line, store filtering, and pending check marks. |
+| `listPrices.test.ts` | Per-store price lookup, cheapest-store detection, and savings hint formatting. |
 | `offlineQueue.test.ts` | Offline check-off queue: coalescing, dequeue, pruning deleted entries, and `localStorage` persistence. |
 | `itemsCatalog.test.ts` | Items page letter headings, the search filter, letter groups, the count label, name validation. |
 | `itemsDrafts.test.ts` | The save queue and the draft store: edit, commit, failed saves, saved marks, discard. |
