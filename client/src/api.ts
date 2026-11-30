@@ -33,6 +33,15 @@ export class ApiRequestError extends Error {
 
 type Method = 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
 
+/** Unique per-tab id sent on mutations so this tab ignores its own live-sync echo. */
+export const CLIENT_ID: string =
+  typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+    ? crypto.randomUUID()
+    : `tab-${Math.random().toString(36).slice(2)}-${Date.now().toString(36)}`;
+
+/** Live-sync SSE endpoint. */
+export const EVENTS_PATH = '/api/events';
+
 function fallbackMessage(status: number): string {
   if (status >= 500) {
     return 'The server is not responding. Try again in a moment.';
@@ -43,6 +52,9 @@ function fallbackMessage(status: number): string {
 /** Sends one JSON request. Prefer the typed functions below. */
 export async function requestJson<T>(method: Method, path: string, body?: unknown): Promise<T> {
   const headers: Record<string, string> = { Accept: 'application/json' };
+  if (method !== 'GET') {
+    headers['X-Client-Id'] = CLIENT_ID;
+  }
   const init: RequestInit = { method, headers };
   if (body !== undefined) {
     headers['Content-Type'] = 'application/json';

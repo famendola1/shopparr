@@ -8,6 +8,7 @@ The backend modules live here. Each file has one job: routing, validation, produ
 | `routes.ts` | Every `/api` route. Parses input, calls the database, and builds the `state` patch for the response. |
 | `validation.ts` | Turns raw request bodies and path ids into typed input. Throws `HttpError` 400, or 404 for bad path ids. |
 | `db.ts` | `ShopparrDatabase`, the one class that wraps `DatabaseSync`. Holds all SQL and every product rule that touches more than one row. |
+| `events.ts` | `EventHub`, manages live Server-Sent Events streams (`GET /api/events`) and broadcasts state patches after mutations. |
 | `schema.ts` | Table definitions, row types, row to wire mappers, the name sort, and the automatic store color pick. |
 | `httpHelpers.ts` | `HttpError`, `asyncHandler`, and the JSON 404 and error middleware for `/api`. |
 | `logger.ts` | Small stdout and stderr logger driven by `LOG_LEVEL`. |
@@ -19,6 +20,7 @@ All bodies are JSON, typed in `shared/types.ts`. Every mutation answers with `st
 | Method and path | Success | `state` holds |
 | :--- | :--- | :--- |
 | `GET /api/health` | `200 { ok: true }` | |
+| `GET /api/events` | `200 text/event-stream` | live `StateEvent` stream |
 | `GET /api/state` | `200 AppState` | |
 | `POST /api/list` | `201 ListEntryResponse` | `entries`, `items` |
 | `PATCH /api/list/:id` | `200 ListEntryResponse` | `entries`, `items` |

@@ -54,6 +54,7 @@ Shopparr keeps three things: **stores**, **items** (everything you have added, r
 - **Store colors.** Each store has one of 12 colors, shown wherever the store appears. A new store gets the first color no other store uses, or the least used one, unless you pick another.
 - **Totals and checked entries.** Each group shows how many entries are left to buy and an estimated total: price times quantity for unchecked entries that have a price. Checked entries drop to the bottom of their group. "Clear checked" takes them off the list and leaves items, stores and prices as they are.
 - **Names.** Store names and item names are unique, ignoring case and extra spaces.
+- **Live sync.** Open tabs and phones stay in sync over Server-Sent Events (`GET /api/events`), so check-offs and edits appear right away on other devices.
 
 ## Local Development (Without Docker)
 
@@ -99,6 +100,7 @@ All bodies are JSON. The request and response types live in `shared/types.ts`.
 | Method and path | What it does |
 | :--- | :--- |
 | `GET /api/health` | Health check. Answers `{ "ok": true }`. |
+| `GET /api/events` | Server-Sent Events stream that broadcasts state patches as data changes. |
 | `GET /api/state` | Returns all stores, items and list entries. |
 | `POST /api/list` | Adds a list entry. Finds or creates the item by name. |
 | `PATCH /api/list/:id` | Edits one entry: name, quantity, price, store or check mark. |

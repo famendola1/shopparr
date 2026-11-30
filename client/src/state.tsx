@@ -13,10 +13,11 @@ import type {
   AppState,
   CatalogItem,
   ListEntry,
+  StateEvent,
   StatePatch,
   Store,
 } from '../../shared/types.js';
-import { ApiRequestError, errorMessage, getState } from './api';
+import { ApiRequestError, CLIENT_ID, EVENTS_PATH, errorMessage, getState } from './api';
 import { EMPTY_STATE, mergeStatePatch } from './lib/statePatch';
 import { toast } from './toast';
 
@@ -134,6 +135,51 @@ export function AppProvider({ children }: { children: ReactNode }) {
     };
     document.addEventListener('visibilitychange', onVisible);
     return () => document.removeEventListener('visibilitychange', onVisible);
+  }, [reload, flushWantedRefetch]);
+
+  // Live sync over SSE: merge changes broadcast from other tabs or phones,
+  // and refetch after a dropped connection reconnects.
+  useEffect(() => {
+    if (typeof EventSource === 'undefined') {
+      return;
+    }
+    const source = new EventSource(EVENTS_PATH);
+    let openedOnce = false;
+
+    const onOpen = () => {
+      if (openedOnce) {
+        void reload().then(flushWantedRefetch);
+      }
+      openedOnce = true;
+    };
+
+    const onState = (raw: MessageEvent) => {
+      let event: StateEvent;
+      try {
+        event = JSON.parse(String(raw.data)) as StateEvent;
+      } catch {
+        return;
+      }
+      if (!event || typeof event !== 'object' || !event.state) {
+        return;
+      }
+      if (event.sourceId === CLIENT_ID) {
+        return;
+      }
+      if (pendingMutationsRef.current > 0) {
+        refetchWantedRef.current = true;
+        return;
+      }
+      setState((prev) => mergeStatePatch(prev, event.state));
+    };
+
+    source.addEventListener('open', onOpen);
+    source.addEventListener('state', onState);
+    return () => {
+      source.removeEventListener('open', onOpen);
+      source.removeEventListener('state', onState);
+      source.close();
+    };
   }, [reload, flushWantedRefetch]);
 
   const mutate = useCallback(

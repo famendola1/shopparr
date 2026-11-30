@@ -18,7 +18,7 @@ import type {
   StoreColor,
   UpdateListEntryRequest,
 } from '../../shared/types.js';
-import { ShopparrDatabase, createApp, type CreateAppOptions } from '../src/index.js';
+import { EventHub, ShopparrDatabase, createApp, type CreateAppOptions } from '../src/index.js';
 
 type Method = 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
 
@@ -110,11 +110,13 @@ export class TestApp {
 
 export async function startApp(options?: CreateAppOptions): Promise<TestApp> {
   const db = new ShopparrDatabase(':memory:');
-  const app = createApp(db, { serveStatic: false, ...options });
+  const events = options?.events ?? new EventHub();
+  const app = createApp(db, { serveStatic: false, events, ...options });
   const server = app.listen(0);
   await new Promise<void>((resolve) => server.once('listening', resolve));
   const { port } = server.address() as AddressInfo;
   return new TestApp(db, `http://127.0.0.1:${port}`, async () => {
+    events.close();
     server.closeAllConnections();
     await new Promise<void>((resolve) => server.close(() => resolve()));
     db.close();

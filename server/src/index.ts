@@ -3,17 +3,20 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
 import { ShopparrDatabase } from './db.js';
+import { EventHub } from './events.js';
 import { apiErrorHandler, apiNotFoundHandler } from './httpHelpers.js';
 import { formatError, logger } from './logger.js';
 import { createApiRouter } from './routes.js';
 
-export { ShopparrDatabase };
+export { EventHub, ShopparrDatabase };
 
 export interface CreateAppOptions {
   /** Serve the built client and the SPA fallback. Defaults to true. */
   serveStatic?: boolean;
   /** Folder that holds the built client. Defaults to the first `client/dist` found. */
   clientDist?: string;
+  /** Live-sync hub for `GET /api/events`. Created automatically when omitted. */
+  events?: EventHub;
 }
 
 function findClientDist(override?: string): { found?: string; searched: string[] } {
@@ -48,7 +51,7 @@ export function createApp(db: ShopparrDatabase, options?: CreateAppOptions) {
         ip: req.ip || req.socket.remoteAddress || 'unknown',
         host: req.get('host') || 'unknown',
       };
-      if (cleanPath === '/api/health' && status < 400) {
+      if ((cleanPath === '/api/health' || cleanPath === '/api/events') && status < 400) {
         logger.debug('http', `${req.method} ${cleanPath}`, meta);
         return;
       }
@@ -60,7 +63,10 @@ export function createApp(db: ShopparrDatabase, options?: CreateAppOptions) {
 
   app.use(express.json({ limit: '100kb' }));
 
-  app.use('/api', createApiRouter(db));
+  const events = options?.events ?? new EventHub();
+  app.locals.events = events;
+
+  app.use('/api', createApiRouter(db, events));
   app.use('/api', apiNotFoundHandler);
 
   const shouldServeStatic = options?.serveStatic ?? true;
@@ -93,7 +99,8 @@ const isDirectRun =
 if (isDirectRun) {
   const port = Number(process.env.PORT || 4322);
   const db = new ShopparrDatabase();
-  const app = createApp(db);
+  const events = new EventHub();
+  const app = createApp(db, { events });
   const server = app.listen(port, '0.0.0.0', () => {
     logger.info('server', 'Shopparr HTTP server listening', {
       url: `http://0.0.0.0:${port}`,
@@ -114,6 +121,7 @@ if (isDirectRun) {
     if (shuttingDown) return;
     shuttingDown = true;
     logger.info('server', 'Shutting down server', { signal });
+    events.close();
     server.closeIdleConnections?.();
     await new Promise<void>((resolve) => server.close(() => resolve()));
     try {

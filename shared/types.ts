@@ -94,6 +94,13 @@ export interface AppState {
  */
 export type StatePatch = Partial<AppState>;
 
+/** Payload broadcast over `GET /api/events` whenever data changes. */
+export interface StateEvent {
+  state: StatePatch;
+  /** The `X-Client-Id` header of the tab that triggered the change, if sent. */
+  sourceId?: string;
+}
+
 export interface ApiError {
   error: string;
 }
