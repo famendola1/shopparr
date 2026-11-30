@@ -56,6 +56,7 @@ Shopparr keeps three things: **stores**, **items** (everything you have added, r
 - **Store filter.** When your list spans more than one group, store pills appear below the add bar so you can show only the store you are in, plus Anywhere.
 - **Names.** Store names and item names are unique, ignoring case and extra spaces.
 - **Live sync.** Open tabs and phones stay in sync over Server-Sent Events (`GET /api/events`), so check-offs and edits appear right away on other devices.
+- **Offline check-offs.** If a phone loses reception in a store, check-off taps are queued locally in the browser and synced automatically when the connection returns.
 
 ## Local Development (Without Docker)
 

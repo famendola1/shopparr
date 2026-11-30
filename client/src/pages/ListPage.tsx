@@ -32,7 +32,8 @@ function itemWord(count: number): string {
 /** `/`: the shopping list. Add bar on top, then the entries grouped by store. */
 export function ListPage() {
   const { entries: savedEntries, stores, storeById, mutate, toast } = useApp();
-  const { entries, toggle } = useOptimisticChecks(savedEntries);
+  const { entries, toggle, queuedCount, offline, syncing, flush } =
+    useOptimisticChecks(savedEntries);
   const addInputRef = useRef<HTMLInputElement>(null);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [movingId, setMovingId] = useState<number | null>(null);
@@ -132,6 +133,27 @@ export function ListPage() {
       }
     >
       <ListAddBar inputRef={addInputRef} onAdded={(entry) => setFreshId(entry.id)} />
+
+      {offline || queuedCount > 0 ? (
+        <div id="list-sync-banner" className="list-sync-banner" role="status" aria-live="polite">
+          <span className="list-sync-text">
+            {queuedCount > 0
+              ? `${offline ? 'Offline. ' : ''}${queuedCount} ${queuedCount === 1 ? 'check-off' : 'check-offs'} waiting to sync.`
+              : 'Offline. Check-offs will sync when you reconnect.'}
+          </span>
+          {queuedCount > 0 && !offline ? (
+            <Button
+              id="list-sync-retry"
+              size="sm"
+              variant="ghost"
+              busy={syncing}
+              onClick={flush}
+            >
+              Retry
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
 
       {showFilter ? (
         <ListStoreFilter

@@ -26,6 +26,8 @@ export interface MutateOptions {
   silent?: boolean;
   /** Show this text instead of the server's message when the call fails. */
   errorMessage?: string;
+  /** Called with the thrown error when the request fails. */
+  onError?: (error: unknown) => void;
 }
 
 export interface AppContextValue {
@@ -149,6 +151,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const onOpen = () => {
       if (openedOnce) {
         void reload().then(flushWantedRefetch);
+        window.dispatchEvent(new Event('shopparr:reconnected'));
       }
       openedOnce = true;
     };
@@ -205,6 +208,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         }
         return response;
       } catch (error) {
+        options?.onError?.(error);
         if (!options?.silent) {
           toast(options?.errorMessage ?? errorMessage(error), { kind: 'error' });
         }

@@ -11,6 +11,7 @@ Small pure functions with no React and no CSS, so `client/tests/` can run them i
 | `tone.ts` | `toneClass`, `storeToneClass`, `colorLabel`. |
 | `statePatch.ts` | `mergeStatePatch` and `EMPTY_STATE`, used by the state provider. |
 | `modalLayers.ts` | Scroll lock and Escape routing shared by every open `Sheet`. |
+| `offlineQueue.ts` | Persists pending check-off taps in `localStorage` when offline and coalesces repeated taps per entry. |
 | `cx.ts` | `cx(...)` joins class names and skips false values. |
 | `listAdd.ts` | Add bar logic: the store choice, where the next entry will land, and the `POST /api/list` body. |
 | `listEntry.ts` | Entry row text and line total, the entry sheet's draft, and the `PATCH` body with only changed fields. |
