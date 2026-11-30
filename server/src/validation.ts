@@ -4,6 +4,7 @@ import {
   MAX_PRICE_CENTS,
   MAX_QUANTITY,
   NAME_MAX_LENGTH,
+  NOTE_MAX_LENGTH,
   STORE_COLORS,
   isStoreColor,
   nameKey,
@@ -17,11 +18,13 @@ export interface AddEntryInput {
   name: string;
   storeId: number | null | undefined;
   quantity: number;
+  note: string;
 }
 
 export interface UpdateEntryInput {
   name?: string;
   quantity?: number;
+  note?: string;
   priceCents?: number | null;
   storeId?: number | null;
   checked?: boolean;
@@ -143,21 +146,34 @@ function parseColor(raw: unknown): StoreColor {
   return raw;
 }
 
+function parseNote(raw: unknown): string {
+  if (typeof raw !== 'string') {
+    badRequest('Note must be text.');
+  }
+  const note = normalizeName(raw);
+  if ([...note].length > NOTE_MAX_LENGTH) {
+    badRequest(`Note cannot be longer than ${NOTE_MAX_LENGTH} characters.`);
+  }
+  return note;
+}
+
 export function parseAddEntry(raw: unknown): AddEntryInput {
   const body = requireObject(raw);
   return {
     name: parseName(body.name, 'Item'),
     storeId: has(body, 'storeId') ? parseStoreIdField(body.storeId) : undefined,
     quantity: has(body, 'quantity') ? parseQuantity(body.quantity) : DEFAULT_QUANTITY,
+    note: has(body, 'note') ? parseNote(body.note) : '',
   };
 }
 
 export function parseUpdateEntry(raw: unknown): UpdateEntryInput {
   const body = requireObject(raw);
-  requireAnyField(body, ['name', 'quantity', 'priceCents', 'storeId', 'checked']);
+  requireAnyField(body, ['name', 'quantity', 'note', 'priceCents', 'storeId', 'checked']);
   const input: UpdateEntryInput = {};
   if (has(body, 'name')) input.name = parseName(body.name, 'Item');
   if (has(body, 'quantity')) input.quantity = parseQuantity(body.quantity);
+  if (has(body, 'note')) input.note = parseNote(body.note);
   if (has(body, 'priceCents')) input.priceCents = parsePriceCents(body.priceCents);
   if (has(body, 'storeId')) input.storeId = parseStoreIdField(body.storeId);
   if (has(body, 'checked')) {

@@ -20,6 +20,7 @@ appTest('adding a new name creates the catalog item and an Anywhere entry', asyn
     'id',
     'itemId',
     'name',
+    'note',
     'priceCents',
     'quantity',
     'storeId',
@@ -27,6 +28,7 @@ appTest('adding a new name creates the catalog item and an Anywhere entry', asyn
   assert.equal(entry.itemId, item.id);
   assert.equal(entry.name, 'Milk');
   assert.equal(entry.quantity, 1);
+  assert.equal(entry.note, '');
   assert.equal(entry.priceCents, null);
   assert.equal(entry.storeId, null);
   assert.strictEqual(entry.checked, false);

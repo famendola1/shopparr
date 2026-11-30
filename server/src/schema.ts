@@ -53,6 +53,7 @@ export const SCHEMA_SQL = `
     item_id INTEGER REFERENCES items(id) ON DELETE SET NULL,
     name TEXT NOT NULL,
     quantity REAL NOT NULL,
+    note TEXT NOT NULL DEFAULT '',
     price_cents INTEGER,
     price_custom INTEGER NOT NULL DEFAULT 0,
     store_id INTEGER REFERENCES stores(id) ON DELETE SET NULL,
@@ -92,6 +93,7 @@ export interface EntryRow {
   item_id: number | null;
   name: string;
   quantity: number;
+  note: string;
   price_cents: number | null;
   price_custom: number;
   store_id: number | null;
@@ -137,6 +139,7 @@ export function toListEntry(row: EntryRow): ListEntry {
     itemId: row.item_id,
     name: row.name,
     quantity: row.quantity,
+    note: row.note,
     priceCents: row.price_cents,
     storeId: row.store_id,
     checked: row.checked === 1,

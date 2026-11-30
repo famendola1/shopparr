@@ -27,6 +27,7 @@ export type StoreColor = (typeof STORE_COLORS)[number];
 export const ANYWHERE_LABEL = 'Anywhere';
 
 export const NAME_MAX_LENGTH = 80;
+export const NOTE_MAX_LENGTH = 120;
 export const DEFAULT_QUANTITY = 1;
 export const MAX_QUANTITY = 9999;
 /** Upper bound for any price, in cents ($100,000.00). */
@@ -70,6 +71,8 @@ export interface ListEntry {
   itemId: number | null;
   name: string;
   quantity: number;
+  /** Optional unit or short note (for example "2 lb" or "unsalted"). Empty string when none. */
+  note: string;
   /** Unit price in cents. Null when unknown. */
   priceCents: number | null;
   /** Store to buy it at. Null means the "Anywhere" group. */
@@ -119,11 +122,14 @@ export interface AddListEntryRequest {
   storeId?: number | null;
   /** Defaults to 1. */
   quantity?: number;
+  /** Optional unit or short note. Defaults to empty string. */
+  note?: string;
 }
 
 export interface UpdateListEntryRequest {
   name?: string;
   quantity?: number;
+  note?: string;
   priceCents?: number | null;
   /** Null moves the entry to Anywhere. */
   storeId?: number | null;

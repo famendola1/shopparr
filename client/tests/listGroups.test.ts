@@ -23,6 +23,7 @@ function entry(id: number, fields: Partial<ListEntry> = {}): ListEntry {
     itemId: id,
     name: `Entry ${id}`,
     quantity: 1,
+    note: '',
     priceCents: null,
     storeId: null,
     checked: false,

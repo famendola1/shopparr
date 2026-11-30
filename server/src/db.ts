@@ -64,7 +64,16 @@ export class ShopparrDatabase {
     this.db.exec('PRAGMA foreign_keys = ON;');
     this.db.exec('PRAGMA busy_timeout = 5000;');
     this.db.exec(SCHEMA_SQL);
+    this.migrate();
     logger.info('db', 'SQLite database opened', { path: resolvedPath, ...this.diagnostics() });
+  }
+
+  /** Adds columns introduced after the initial release without touching existing rows. */
+  private migrate(): void {
+    const entryCols = this.all<{ name: string }>('PRAGMA table_info(entries)');
+    if (!entryCols.some((col) => col.name === 'note')) {
+      this.db.exec("ALTER TABLE entries ADD COLUMN note TEXT NOT NULL DEFAULT '';");
+    }
   }
 
   close(): void {
@@ -132,11 +141,12 @@ export class ShopparrDatabase {
 
       const id = this.insert(
         `INSERT INTO entries
-           (item_id, name, quantity, price_cents, price_custom, store_id, checked, created_at)
-         VALUES (?, ?, ?, ?, 0, ?, 0, ?)`,
+           (item_id, name, quantity, note, price_cents, price_custom, store_id, checked, created_at)
+         VALUES (?, ?, ?, ?, ?, 0, ?, 0, ?)`,
         item.id,
         item.name,
         input.quantity,
+        input.note,
         link?.price_cents ?? null,
         link?.store_id ?? null,
         now(),
@@ -152,6 +162,7 @@ export class ShopparrDatabase {
 
       if (patch.name !== undefined) next.name = patch.name;
       if (patch.quantity !== undefined) next.quantity = patch.quantity;
+      if (patch.note !== undefined) next.note = patch.note;
       if (patch.checked !== undefined) next.checked = patch.checked ? 1 : 0;
 
       // A typed price is "custom" and survives store changes. Sending null
@@ -177,10 +188,11 @@ export class ShopparrDatabase {
 
       this.run(
         `UPDATE entries
-            SET name = ?, quantity = ?, price_cents = ?, price_custom = ?, store_id = ?, checked = ?
+            SET name = ?, quantity = ?, note = ?, price_cents = ?, price_custom = ?, store_id = ?, checked = ?
           WHERE id = ?`,
         next.name,
         next.quantity,
+        next.note,
         next.price_cents,
         next.price_custom,
         next.store_id,

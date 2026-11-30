@@ -7,6 +7,7 @@ import {
   entryLineTotalCents,
   entryMetaText,
   entryNameError,
+  entryNoteError,
   priceFollowsStore,
 } from '../src/lib/listEntry.ts';
 
@@ -16,6 +17,7 @@ function entry(fields: Partial<ListEntry> = {}): ListEntry {
     itemId: 3,
     name: 'Milk',
     quantity: 1,
+    note: '',
     priceCents: 389,
     storeId: 2,
     checked: false,
@@ -31,12 +33,22 @@ test('entryLineTotalCents multiplies price by quantity and rounds to cents', () 
   assert.equal(entryLineTotalCents({ priceCents: null, quantity: 3 }), null);
 });
 
-test('entryMetaText shows the quantity only when it is not 1', () => {
-  assert.equal(entryMetaText({ priceCents: 399, quantity: 2 }), '2 × $3.99');
-  assert.equal(entryMetaText({ priceCents: 250, quantity: 1.5 }), '1.5 × $2.50');
-  assert.equal(entryMetaText({ priceCents: null, quantity: 3 }), 'Qty 3');
-  assert.equal(entryMetaText({ priceCents: 399, quantity: 1 }), null);
-  assert.equal(entryMetaText({ priceCents: null, quantity: 1 }), null);
+test('entryMetaText shows quantity when not 1 and appends any note', () => {
+  assert.equal(entryMetaText({ priceCents: 399, quantity: 2, note: '' }), '2 × $3.99');
+  assert.equal(entryMetaText({ priceCents: 250, quantity: 1.5, note: '' }), '1.5 × $2.50');
+  assert.equal(entryMetaText({ priceCents: null, quantity: 3, note: '' }), 'Qty 3');
+  assert.equal(entryMetaText({ priceCents: 399, quantity: 1, note: '' }), null);
+  assert.equal(entryMetaText({ priceCents: null, quantity: 1, note: '' }), null);
+  assert.equal(entryMetaText({ priceCents: 399, quantity: 1, note: 'unsalted' }), 'unsalted');
+  assert.equal(entryMetaText({ priceCents: 399, quantity: 2, note: '2 lb' }), '2 × $3.99 · 2 lb');
+  assert.equal(entryMetaText({ priceCents: null, quantity: 2, note: '  organic  ' }), 'Qty 2 · organic');
+});
+
+test('entryNoteError allows empty notes and rejects notes over the limit', () => {
+  assert.equal(entryNoteError(''), null);
+  assert.equal(entryNoteError('2 lb, unsalted'), null);
+  assert.equal(entryNoteError('x'.repeat(120)), null);
+  assert.equal(entryNoteError('x'.repeat(121)), 'Note can be at most 120 characters.');
 });
 
 test('entryNameError requires a name within the length limit', () => {
@@ -57,6 +69,7 @@ test('the patch holds only the fields that changed', () => {
   const draft = draftFromEntry(entry());
   assert.deepEqual(buildEntryPatch({ ...draft, name: ' Whole   milk ' }), { name: 'Whole milk' });
   assert.deepEqual(buildEntryPatch({ ...draft, quantity: 2 }), { quantity: 2 });
+  assert.deepEqual(buildEntryPatch({ ...draft, note: '  2 lb  ' }), { note: '2 lb' });
   assert.deepEqual(buildEntryPatch({ ...draft, priceCents: 425 }), { priceCents: 425 });
   assert.deepEqual(buildEntryPatch({ ...draft, name: 'Oat milk', quantity: 3, priceCents: 0 }), {
     name: 'Oat milk',

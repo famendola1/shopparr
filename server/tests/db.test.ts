@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import { test } from 'node:test';
 import { ShopparrDatabase } from '../src/db.js';
 import { compareByName, pickStoreColor } from '../src/schema.js';
@@ -31,7 +32,7 @@ test('with no path the database lives at DATA_DIR/shopparr.db in WAL mode and pe
       synchronous: 'full',
     });
     const { store } = db.createStore({ name: 'Aldi' });
-    const entry = db.addEntry({ name: 'Milk', storeId: store.id, quantity: 2 });
+    const entry = db.addEntry({ name: 'Milk', storeId: store.id, quantity: 2, note: '2% organic' });
     const before = db.getState();
     db.close();
 
@@ -44,7 +45,9 @@ test('with no path the database lives at DATA_DIR/shopparr.db in WAL mode and pe
       assert.deepEqual(reopened.getState().entries, [entry]);
       // Ids keep growing after a restart and are never reused.
       reopened.deleteEntry(entry.id);
-      assert.ok(reopened.addEntry({ name: 'Milk', storeId: undefined, quantity: 1 }).id > entry.id);
+      assert.ok(
+        reopened.addEntry({ name: 'Milk', storeId: undefined, quantity: 1, note: '' }).id > entry.id,
+      );
     } finally {
       reopened.close();
     }
@@ -59,11 +62,11 @@ test('a failed multi-step write rolls back every step', () => {
   const db = new ShopparrDatabase(':memory:');
   try {
     const { store } = db.createStore({ name: 'Aldi' });
-    const entry = db.addEntry({ name: 'Milk', storeId: null, quantity: 1 });
+    const entry = db.addEntry({ name: 'Milk', storeId: null, quantity: 1, note: '' });
     const before = db.getState();
 
     // The item would be created before the store lookup fails.
-    assert.throws(() => db.addEntry({ name: 'Eggs', storeId: store.id + 1, quantity: 1 }), {
+    assert.throws(() => db.addEntry({ name: 'Eggs', storeId: store.id + 1, quantity: 1, note: '' }), {
       name: 'HttpError',
       status: 404,
     });
@@ -74,7 +77,10 @@ test('a failed multi-step write rolls back every step', () => {
     assert.deepEqual(db.getState(), before);
 
     // The connection is still usable after a rollback.
-    assert.equal(db.addEntry({ name: 'Eggs', storeId: store.id, quantity: 1 }).storeId, store.id);
+    assert.equal(
+      db.addEntry({ name: 'Eggs', storeId: store.id, quantity: 1, note: '' }).storeId,
+      store.id,
+    );
   } finally {
     db.close();
   }
@@ -107,4 +113,35 @@ test('compareByName ignores case, orders digits as numbers, and falls back to id
     'Zest',
   ]);
   assert.ok(compareByName({ id: 1, name: 'Milk' }, { id: 2, name: 'Milk' }) < 0);
+});
+
+test('opening an existing database without entries.note migrates it in place', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'shopparr-migrate-'));
+  const dbPath = path.join(dir, 'shopparr.db');
+  try {
+    const legacy = new DatabaseSync(dbPath);
+    legacy.exec(`
+      CREATE TABLE stores (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, name_key TEXT NOT NULL UNIQUE, color TEXT NOT NULL, created_at TEXT NOT NULL);
+      CREATE TABLE items (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, name_key TEXT NOT NULL UNIQUE, created_at TEXT NOT NULL);
+      CREATE TABLE item_stores (id INTEGER PRIMARY KEY AUTOINCREMENT, item_id INTEGER NOT NULL, store_id INTEGER NOT NULL, price_cents INTEGER, is_default INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL);
+      CREATE TABLE entries (id INTEGER PRIMARY KEY AUTOINCREMENT, item_id INTEGER, name TEXT NOT NULL, quantity REAL NOT NULL, price_cents INTEGER, price_custom INTEGER NOT NULL DEFAULT 0, store_id INTEGER, checked INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL);
+      INSERT INTO entries (item_id, name, quantity, price_cents, price_custom, store_id, checked, created_at)
+      VALUES (NULL, 'Legacy milk', 1, 399, 0, NULL, 0, '2026-01-01T00:00:00.000Z');
+    `);
+    legacy.close();
+
+    const db = new ShopparrDatabase(dbPath);
+    try {
+      const entries = db.listEntries();
+      assert.equal(entries.length, 1);
+      assert.equal(entries[0].name, 'Legacy milk');
+      assert.equal(entries[0].note, '');
+      const updated = db.updateEntry(entries[0].id, { note: '2% gallon' });
+      assert.equal(updated.note, '2% gallon');
+    } finally {
+      db.close();
+    }
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });

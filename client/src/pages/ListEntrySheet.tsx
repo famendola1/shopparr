@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { DEFAULT_QUANTITY, NAME_MAX_LENGTH } from '../../../shared/types.js';
+import { DEFAULT_QUANTITY, NAME_MAX_LENGTH, NOTE_MAX_LENGTH } from '../../../shared/types.js';
 import type { ListEntry } from '../../../shared/types.js';
 import { deleteListEntry, updateListEntry } from '../api';
 import { Button } from '../components/Button';
@@ -13,6 +13,7 @@ import {
   draftFromEntry,
   entryLineTotalCents,
   entryNameError,
+  entryNoteError,
   priceFollowsStore,
   type EntryDraft,
 } from '../lib/listEntry';
@@ -34,9 +35,11 @@ export interface ListEntrySheetProps {
 export function ListEntrySheet({ entry, onClose, onMoved }: ListEntrySheetProps) {
   const { mutate, toast } = useApp();
   const nameRef = useRef<HTMLInputElement>(null);
+  const noteRef = useRef<HTMLInputElement>(null);
   const [draft, setDraft] = useState<EntryDraft | null>(null);
   const [seenId, setSeenId] = useState<number | null>(null);
   const [nameError, setNameError] = useState<string | null>(null);
+  const [noteError, setNoteError] = useState<string | null>(null);
   const [pending, setPending] = useState<'save' | 'remove' | null>(null);
 
   // Start a fresh draft each time the sheet opens for an entry.
@@ -46,6 +49,7 @@ export function ListEntrySheet({ entry, onClose, onMoved }: ListEntrySheetProps)
     if (entry) {
       setDraft(draftFromEntry(entry));
       setNameError(null);
+      setNoteError(null);
     }
   }
 
@@ -58,9 +62,15 @@ export function ListEntrySheet({ entry, onClose, onMoved }: ListEntrySheetProps)
       return;
     }
     const error = entryNameError(draft.name);
+    const noteErr = entryNoteError(draft.note);
     setNameError(error);
+    setNoteError(noteErr);
     if (error) {
       nameRef.current?.focus();
+      return;
+    }
+    if (noteErr) {
+      noteRef.current?.focus();
       return;
     }
     const patch = buildEntryPatch(draft);
@@ -156,6 +166,20 @@ export function ListEntrySheet({ entry, onClose, onMoved }: ListEntrySheetProps)
               />
             </Field>
           </div>
+          <TextField
+            id="list-entry-sheet-note"
+            label="Note or unit"
+            inputRef={noteRef}
+            value={draft.note}
+            onChange={(note) => {
+              edit({ note });
+              setNoteError(null);
+            }}
+            placeholder="e.g. 2 lb, unsalted, organic"
+            maxLength={NOTE_MAX_LENGTH}
+            error={noteError}
+            enterKeyHint="done"
+          />
           <Field
             label="Store"
             htmlFor="list-entry-sheet-store"

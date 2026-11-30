@@ -46,7 +46,7 @@ Shopparr keeps three things: **stores**, **items** (everything you have added, r
 - **Anywhere** is the built-in group for list entries with no store. It is not a store. You cannot rename or delete it, and no store can take its name.
 - **Adding to the list.** Type a name in the add bar. A name Shopparr has not seen becomes a new item. If you pick a store, the entry goes there. If you pick none, it goes to the item's default store, or to Anywhere when the item has no store. The line under the bar shows where the entry will go, and removing the store shown there sends it to Anywhere. Adding the same item twice gives two entries.
 - **Default store.** The first store associated with an item becomes its default. You can change it on the Items page. If the default is removed, the store associated the longest ago takes over.
-- **Edits on the list stay on the list.** Changing an entry's name, quantity, price or check mark changes only that entry. One exception: choosing a store for an entry also remembers that store for the item.
+- **Edits on the list stay on the list.** Changing an entry's name, quantity, note/unit, price or check mark changes only that entry. One exception: choosing a store for an entry also remembers that store for the item.
 - **Remembered prices.** On the Items page an item can have one price per store. A new entry starts with the price remembered for its store. The entry holds a copy, so changing a remembered price later leaves entries already on the list alone.
 - **The price follows the store, unless you typed one.** Move an entry to another store and it takes the price remembered there. It has no price when none is remembered, or when it moves to Anywhere. A price you typed on the entry stays through moves. Clear it, and the next move follows the store again.
 - **Deleting a store.** Items lose that store and the price remembered for it. Items that had it as their default get a new default. Its list entries move to Anywhere and keep their prices.
@@ -104,7 +104,7 @@ All bodies are JSON. The request and response types live in `shared/types.ts`.
 | `GET /api/events` | Server-Sent Events stream that broadcasts state patches as data changes. |
 | `GET /api/state` | Returns all stores, items and list entries. |
 | `POST /api/list` | Adds a list entry. Finds or creates the item by name. |
-| `PATCH /api/list/:id` | Edits one entry: name, quantity, price, store or check mark. |
+| `PATCH /api/list/:id` | Edits one entry: name, quantity, note, price, store or check mark. |
 | `DELETE /api/list/:id` | Removes one entry. |
 | `POST /api/list/clear-checked` | Removes every checked entry. |
 | `POST /api/stores` | Finds or creates a store by name. |

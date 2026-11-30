@@ -257,3 +257,23 @@ appTest('PATCH /api/list/:id validates its body', async (app) => {
   assert.equal(edge.priceCents, 10_000_000);
   assert.equal((await app.patchEntry(entry.id, { priceCents: 0 })).priceCents, 0);
 });
+
+appTest('entry notes can be added, edited, cleared, and validated without touching the catalog', async (app) => {
+  const created = await app.ok<ListEntryResponse>(
+    'POST',
+    '/api/list',
+    { name: 'Butter', note: '  unsalted   2 lb  ' },
+    201,
+  );
+  assert.equal(created.entry.note, 'unsalted 2 lb');
+
+  const edited = await app.patchEntry(created.entry.id, { note: 'organic, grass-fed' });
+  assert.equal(edited.note, 'organic, grass-fed');
+
+  const cleared = await app.patchEntry(created.entry.id, { note: '   ' });
+  assert.equal(cleared.note, '');
+
+  await app.fail('PATCH', `/api/list/${created.entry.id}`, 400, { note: 42 });
+  await app.fail('PATCH', `/api/list/${created.entry.id}`, 400, { note: 'a'.repeat(121) });
+  await app.fail('POST', '/api/list', 400, { name: 'Milk', note: 'a'.repeat(121) });
+});

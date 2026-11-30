@@ -1,4 +1,9 @@
-import { DEFAULT_QUANTITY, NAME_MAX_LENGTH, normalizeName } from '../../../shared/types.js';
+import {
+  DEFAULT_QUANTITY,
+  NAME_MAX_LENGTH,
+  NOTE_MAX_LENGTH,
+  normalizeName,
+} from '../../../shared/types.js';
 import type { ListEntry, UpdateListEntryRequest } from '../../../shared/types.js';
 import { formatCents, lineTotalCents } from './money';
 import { formatQuantity } from './quantity';
@@ -11,18 +16,24 @@ export function entryLineTotalCents(
 }
 
 /**
- * The quiet second line of a list row: `2 × $3.99`, or `Qty 2` without a
- * price. Null when the quantity is 1, because the line total already says it
- * all.
+ * The quiet second line of a list row: quantity/unit price (when quantity is
+ * not 1) and the optional note/unit, joined by a dot. Null when neither exists.
  */
-export function entryMetaText(entry: Pick<ListEntry, 'priceCents' | 'quantity'>): string | null {
-  if (entry.quantity === DEFAULT_QUANTITY) {
-    return null;
+export function entryMetaText(
+  entry: Pick<ListEntry, 'priceCents' | 'quantity' | 'note'>,
+): string | null {
+  const parts: string[] = [];
+  if (entry.quantity !== DEFAULT_QUANTITY) {
+    const quantity = formatQuantity(entry.quantity);
+    parts.push(
+      entry.priceCents === null ? `Qty ${quantity}` : `${quantity} × ${formatCents(entry.priceCents)}`,
+    );
   }
-  const quantity = formatQuantity(entry.quantity);
-  return entry.priceCents === null
-    ? `Qty ${quantity}`
-    : `${quantity} × ${formatCents(entry.priceCents)}`;
+  const note = normalizeName(entry.note);
+  if (note !== '') {
+    parts.push(note);
+  }
+  return parts.length > 0 ? parts.join(' · ') : null;
 }
 
 /** What the entry sheet edits. `base` is the entry as it was when the sheet opened. */
@@ -30,6 +41,7 @@ export interface EntryDraft {
   base: ListEntry;
   name: string;
   quantity: number;
+  note: string;
   priceCents: number | null;
   storeId: number | null;
 }
@@ -39,6 +51,7 @@ export function draftFromEntry(entry: ListEntry): EntryDraft {
     base: entry,
     name: entry.name,
     quantity: entry.quantity,
+    note: entry.note,
     priceCents: entry.priceCents,
     storeId: entry.storeId,
   };
@@ -52,6 +65,15 @@ export function entryNameError(rawName: string): string | null {
   }
   if (name.length > NAME_MAX_LENGTH) {
     return `Name can be at most ${NAME_MAX_LENGTH} characters.`;
+  }
+  return null;
+}
+
+/** The message to show under the note field, or null when the note is fine. */
+export function entryNoteError(rawNote: string): string | null {
+  const note = normalizeName(rawNote);
+  if ([...note].length > NOTE_MAX_LENGTH) {
+    return `Note can be at most ${NOTE_MAX_LENGTH} characters.`;
   }
   return null;
 }
@@ -75,6 +97,10 @@ export function buildEntryPatch(draft: EntryDraft): UpdateListEntryRequest {
   }
   if (draft.quantity !== base.quantity) {
     patch.quantity = draft.quantity;
+  }
+  const note = normalizeName(draft.note);
+  if (note !== base.note) {
+    patch.note = note;
   }
   if (draft.priceCents !== base.priceCents) {
     patch.priceCents = draft.priceCents;
