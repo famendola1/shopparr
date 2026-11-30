@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Shopparr</title>
+    <meta
+      name="description"
+      content="Shopparr: a self-hosted shopping list that groups what you need by the store you will buy it at."
+    />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f7f5f0" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f1212" media="(prefers-color-scheme: dark)" />
+    <meta name="application-name" content="Shopparr" />
+    <meta name="apple-mobile-web-app-title" content="Shopparr" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/icon.svg" />
+    <style>
+      /* Paint the page background before the stylesheet loads. */
+      html {
+        background: #f7f5f0;
+      }
+      @media (prefers-color-scheme: dark) {
+        html {
+          background: #0f1212;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>Shopparr needs JavaScript to run.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

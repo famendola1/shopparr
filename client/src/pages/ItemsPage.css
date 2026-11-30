@@ -1,0 +1,168 @@
+/* Styles used only by the Items page. Shared classes live in ../index.css. */
+
+/* ------------------------------------------------------------------------- */
+/* Page: search, add, letter groups and rows                                  */
+/* ------------------------------------------------------------------------- */
+
+.items-tools {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* The name field takes the width, the Add button keeps its own. The button
+   stays level with the field when an error line appears under it. */
+.items-add {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.items-add > :first-child {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.items-add > .btn {
+  flex: none;
+  min-height: 48px;
+}
+
+/* Letter groups sit closer together than the page's default sections. */
+.items-groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.items-row {
+  padding-block: var(--space-3);
+}
+
+.items-row .row-main {
+  gap: 6px;
+}
+
+/* Rows grow with their chips, so a hairline keeps them apart. */
+.items-list > li + li > .items-row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: var(--space-4);
+  height: 1px;
+  background: var(--hairline);
+}
+
+.items-row-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* ------------------------------------------------------------------------- */
+/* Item sheet                                                                 */
+/* ------------------------------------------------------------------------- */
+
+/* The Save button that appears inside the name field. */
+.items-name .text-field > .btn {
+  flex: none;
+  margin-right: 2px;
+}
+
+.items-saved-word {
+  color: var(--accent-text);
+  font-weight: 650;
+}
+
+.items-links-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.items-links-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* One store: two lines, with a hairline between stores. */
+.items-link {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-block: var(--space-3);
+}
+
+.items-link + .items-link {
+  border-top: 1px solid var(--hairline);
+}
+
+.items-link:first-child {
+  padding-top: 0;
+}
+
+.items-link:last-child {
+  padding-bottom: 0;
+}
+
+/* Line 1: the chip shrinks (its label truncates), the controls keep their size. */
+.items-link-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap);
+}
+
+.items-link-store {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+}
+
+.items-link-head > .btn {
+  flex: none;
+}
+
+.items-link-default {
+  flex: none;
+  min-height: 28px;
+  padding: 0 10px;
+  font-size: 13px;
+}
+
+/* Line 2: the price field, then whether it is saved. */
+.items-link-price {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.items-link-price-field {
+  flex: 0 1 176px;
+  min-width: 0;
+}
+
+.items-save-status {
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--text-3);
+}
+
+.items-save-status-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.items-save-status-text.is-saved {
+  color: var(--accent-text);
+}
+
+.items-save-status-text.is-failed {
+  color: var(--danger-text);
+}

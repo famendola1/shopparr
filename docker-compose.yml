@@ -1,0 +1,18 @@
+services:
+  shopparr:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: shopparr
+    ports:
+      - "${PORT:-4322}:4322"
+    environment:
+      - PORT=4322
+      - DATA_DIR=/data
+      - LOG_LEVEL=${LOG_LEVEL:-info}
+    volumes:
+      - shopparr_data:/data
+    restart: unless-stopped
+
+volumes:
+  shopparr_data:

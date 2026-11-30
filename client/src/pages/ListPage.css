@@ -1,0 +1,239 @@
+/* Styles used only by the List page. Shared classes live in ../index.css. */
+
+/* ------------------------------------------------------------------------- */
+/* Add bar                                                                    */
+/* ------------------------------------------------------------------------- */
+
+.list-add,
+.list-row {
+  /* Where the sticky add bar rests, measured from the top of the screen. */
+  --list-add-top: calc(var(--safe-top) + var(--space-2));
+}
+
+@media (min-width: 768px) {
+  .list-add,
+  .list-row {
+    /* Under the top app bar, which is 66 px tall plus the safe area. */
+    --list-add-top: calc(var(--safe-top) + 66px + var(--space-3));
+  }
+}
+
+.list-add {
+  position: sticky;
+  top: var(--list-add-top);
+  z-index: var(--z-header);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  /* Focus rings and the picker must not be cut off by the card. */
+  overflow: visible;
+  box-shadow: var(--shadow-raised);
+}
+
+.list-add-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.list-add .list-add-name {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+}
+
+/* Buttons match the height of the input next to them. */
+.list-add-row > .btn {
+  flex: none;
+  min-height: 48px;
+}
+
+/* Phones: the store button shows only its icon. Its name stays in aria-label. */
+.list-add .list-add-store {
+  width: 48px;
+  padding: 0;
+}
+
+.list-add .list-add-store > span {
+  display: none;
+}
+
+@media (min-width: 560px) {
+  .list-add .list-add-store {
+    width: auto;
+    padding: 0 var(--space-4);
+  }
+
+  .list-add .list-add-store > span {
+    display: inline;
+  }
+}
+
+/* Suggestion rows. The dropdown is rendered outside the card, so these are not nested under .list-add. */
+.list-suggest-name {
+  flex: 0 0 auto;
+  max-width: 62%;
+}
+
+.list-suggest-store {
+  flex: 1 1 0;
+  display: flex;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+/* The line that says where the next entry will go. */
+.list-add-landing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  min-height: 32px;
+  padding: 0 var(--space-1);
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
+
+.list-add-landing > .chip {
+  min-width: 0;
+}
+
+.list-add-picker {
+  animation: fade-in var(--dur) ease both;
+}
+
+/* ------------------------------------------------------------------------- */
+/* Groups and rows                                                            */
+/* ------------------------------------------------------------------------- */
+
+.list-groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+/* Positioned, so a row's offsetTop is measured from its own list. */
+.list-group-rows {
+  position: relative;
+  --row-inset: 54px;
+}
+
+.list-row {
+  padding-right: 6px;
+  padding-left: 6px;
+  /* A new row scrolls into view clear of the sticky add bar and the tab bar. */
+  scroll-margin-top: calc(var(--list-add-top) + 136px);
+  scroll-margin-bottom: calc(var(--nav-h) + var(--safe-bottom) + var(--space-4));
+}
+
+@media (min-width: 768px) {
+  .list-row {
+    scroll-margin-bottom: var(--space-6);
+  }
+}
+
+.list-row-hit {
+  padding: var(--space-1) var(--space-2);
+  margin: 0 calc(-1 * var(--space-2));
+  border-radius: var(--radius-sm);
+}
+
+@media (hover: hover) {
+  .list-row-hit:hover {
+    background: var(--surface-2);
+  }
+}
+
+.list-row-hit:active {
+  background: var(--surface-3);
+}
+
+.list-row .row-title,
+.list-row .row-meta,
+.list-row .row-trailing {
+  transition: color var(--dur) ease;
+}
+
+.list-row.is-checked .row-title {
+  color: var(--text-3);
+  text-decoration: line-through;
+  text-decoration-color: var(--border-strong);
+}
+
+.list-row.is-checked .row-meta,
+.list-row.is-checked .row-trailing {
+  color: var(--text-3);
+}
+
+/* ------------------------------------------------------------------------- */
+/* Quick move sheet                                                           */
+/* ------------------------------------------------------------------------- */
+
+.list-move-options {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  /* The rows' padding lines the chips up with the sheet title. */
+  margin: 0 calc(-1 * var(--space-2));
+}
+
+.list-move-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 52px;
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  text-align: left;
+  transition: background-color var(--dur-fast) ease;
+}
+
+.list-move-option > .chip {
+  min-width: 0;
+}
+
+.list-move-option.is-current {
+  background: var(--surface-2);
+}
+
+@media (hover: hover) {
+  .list-move-option:hover {
+    background: var(--surface-3);
+  }
+}
+
+.list-move-option:active {
+  background: var(--surface-4);
+}
+
+.list-move-option:focus-visible {
+  outline-offset: -2px;
+}
+
+.list-move-current {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent-text);
+  font-size: var(--text-sm);
+  font-weight: 650;
+}
+
+/* ------------------------------------------------------------------------- */
+/* Entry sheet                                                                */
+/* ------------------------------------------------------------------------- */
+
+.list-entry-sheet-pair {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-3);
+}
+
+.list-entry-sheet-remove {
+  align-self: flex-start;
+}

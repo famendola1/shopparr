@@ -1,0 +1,13 @@
+_agents/
+node_modules/
+client/node_modules/
+server/node_modules/
+client/dist/
+server/dist/
+data/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+.env
+.DS_Store
