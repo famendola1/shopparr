@@ -148,14 +148,14 @@
 .items-link-size-group {
   flex: 1.15 1 0;
   min-width: 0;
-  padding: 0;
+  padding: 0 0 0 14px;
   gap: 0;
 }
 
-.items-link-size-input {
+.items-link-size-group > .items-link-size-input {
   flex: 1 1 0;
   min-width: 0;
-  padding: 0 var(--space-2) 0 var(--space-3);
+  padding: 0 var(--space-2) 0 0;
 }
 
 .items-link-unit-select {
