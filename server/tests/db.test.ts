@@ -25,7 +25,11 @@ test('with no path the database lives at DATA_DIR/shopparr.db in WAL mode and pe
   process.env.DATA_DIR = dataDir;
   try {
     const db = new ShopparrDatabase();
-    assert.deepEqual(db.diagnostics(), { journalMode: 'wal', foreignKeys: true });
+    assert.deepEqual(db.diagnostics(), {
+      journalMode: 'wal',
+      foreignKeys: true,
+      synchronous: 'full',
+    });
     const { store } = db.createStore({ name: 'Aldi' });
     const entry = db.addEntry({ name: 'Milk', storeId: store.id, quantity: 2 });
     const before = db.getState();

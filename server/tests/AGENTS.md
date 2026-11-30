@@ -10,7 +10,7 @@ HTTP tests for the backend live here. They drive the real Express app against an
 | `entries.test.ts` | `PATCH /api/list/:id`: plain edits, moves that associate a store, every branch of the "price is custom" rule, validation. |
 | `stores.test.ts` | Store find or create, the reserved name "Anywhere", automatic colors, rename and recolor, 409 collisions, store delete and its effects. |
 | `items.test.ts` | Item find or create, rename, delete, associations (`PUT` and `DELETE`), default store rules, `CatalogItem.stores` order. |
-| `db.test.ts` | Things HTTP cannot show: the file database (path, WAL, foreign keys, reopen), rollback, and the pure color and sort helpers. |
+| `db.test.ts` | Things HTTP cannot show: the file database (path, WAL, full sync, foreign keys, reopen), rollback, and the pure color and sort helpers. |
 
 ## Rules
 

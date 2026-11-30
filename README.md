@@ -24,7 +24,7 @@ The build downloads npm packages inside the build containers, so Docker needs to
 
 Good to know:
 
-- **Data.** The database is one file, `/data/shopparr.db`, on the `shopparr_data` Docker volume (Docker Compose lists it as `shopparr_shopparr_data`). It survives restarts and rebuilds.
+- **Data.** The database is one file, `/data/shopparr.db`, on the `shopparr_data` Docker volume (Docker Compose lists it as `shopparr_shopparr_data`). It survives restarts, rebuilds, `docker compose down` and a crash: every change is written to disk before the app confirms it. Only removing the volume deletes it (`docker compose down -v` or `docker volume rm`).
 - **Port.** To use another host port, copy `.env.example` to `.env` and set `PORT`. Inside the container the app always listens on 4322.
 - **Logs.** Run `docker compose logs -f`. Set `LOG_LEVEL=debug` in `.env` to also log health checks.
 - **Access.** There are no accounts and no login. Anyone who can reach the port can read and change the list, so keep it on a network you trust.

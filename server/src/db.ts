@@ -58,6 +58,9 @@ export class ShopparrDatabase {
 
     this.db = new DatabaseSync(resolvedPath);
     this.db.exec('PRAGMA journal_mode = WAL;');
+    // Every commit is flushed to disk before the request is answered, so a
+    // change the app confirmed survives a crash, a kill or a power cut.
+    this.db.exec('PRAGMA synchronous = FULL;');
     this.db.exec('PRAGMA foreign_keys = ON;');
     this.db.exec('PRAGMA busy_timeout = 5000;');
     this.db.exec(SCHEMA_SQL);
@@ -70,10 +73,16 @@ export class ShopparrDatabase {
   }
 
   /** Connection settings, for the startup log line and for tests. */
-  diagnostics(): { journalMode: string; foreignKeys: boolean } {
+  diagnostics(): { journalMode: string; foreignKeys: boolean; synchronous: 'full' | 'other' } {
     const mode = this.db.prepare('PRAGMA journal_mode').get() as { journal_mode: string };
     const fk = this.db.prepare('PRAGMA foreign_keys').get() as { foreign_keys: number };
-    return { journalMode: mode.journal_mode, foreignKeys: fk.foreign_keys === 1 };
+    const sync = this.db.prepare('PRAGMA synchronous').get() as { synchronous: number };
+    return {
+      journalMode: mode.journal_mode,
+      foreignKeys: fk.foreign_keys === 1,
+      // SQLite reports FULL as 2.
+      synchronous: sync.synchronous === 2 ? 'full' : 'other',
+    };
   }
 
   // ---- Reads --------------------------------------------------------------
