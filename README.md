@@ -53,6 +53,7 @@ Shopparr keeps three things: **stores**, **items** (everything you have added, r
 - **Deleting an item.** Its stores and remembered prices go with it. Entries already on the list stay. Renaming an item also leaves entries already on the list as they are.
 - **Store colors.** Each store has one of 12 colors, shown wherever the store appears. A new store gets the first color no other store uses, or the least used one, unless you pick another.
 - **Totals and checked entries.** Each group shows how many entries are left to buy and an estimated total: price times quantity for unchecked entries that have a price. Checked entries drop to the bottom of their group. "Clear checked" takes them off the list and leaves items, stores and prices as they are.
+- **Store filter.** When your list spans more than one group, store pills appear below the add bar so you can show only the store you are in, plus Anywhere.
 - **Names.** Store names and item names are unique, ignoring case and extra spaces.
 - **Live sync.** Open tabs and phones stay in sync over Server-Sent Events (`GET /api/events`), so check-offs and edits appear right away on other devices.
 

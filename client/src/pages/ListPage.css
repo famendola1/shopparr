@@ -104,6 +104,62 @@
 }
 
 /* ------------------------------------------------------------------------- */
+/* Store filter bar                                                           */
+/* ------------------------------------------------------------------------- */
+
+.list-filter {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: calc(-1 * var(--space-2));
+  padding: 2px 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.list-filter::-webkit-scrollbar {
+  display: none;
+}
+
+.list-filter-pill {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--tap);
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: var(--text-sm);
+  font-weight: 560;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) ease,
+    border-color var(--dur-fast) ease,
+    color var(--dur-fast) ease;
+}
+
+.list-filter-pill:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.list-filter-pill.is-active {
+  background: var(--tone-bg, var(--accent));
+  border-color: var(--tone-dot, var(--accent));
+  color: var(--tone-fg, var(--accent-fg));
+}
+
+.list-filter-count {
+  font-size: var(--text-xs);
+  opacity: 0.78;
+}
+
+/* ------------------------------------------------------------------------- */
 /* Groups and rows                                                            */
 /* ------------------------------------------------------------------------- */
 

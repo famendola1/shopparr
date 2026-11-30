@@ -5,13 +5,21 @@ import { AppShell } from '../components/AppShell';
 import { Button } from '../components/Button';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { EmptyState } from '../components/EmptyState';
-import { groupEntries, summarizeEntries, summaryLine } from '../lib/listGroups';
+import {
+  filterEntriesByStore,
+  filterGroupsByStore,
+  filterableStores,
+  groupEntries,
+  summarizeEntries,
+  summaryLine,
+} from '../lib/listGroups';
 import { useApp } from '../state';
 import { ListAddBar } from './ListAddBar';
 import { useOptimisticChecks } from './ListChecks';
 import { ListEntrySheet } from './ListEntrySheet';
 import { ListGroupSection } from './ListGroup';
 import { ListMoveSheet } from './ListMoveSheet';
+import { ListStoreFilter } from './ListStoreFilter';
 import './ListPage.css';
 
 /** A little longer than the `settle` animation in `index.css` (620 ms). */
@@ -23,19 +31,47 @@ function itemWord(count: number): string {
 
 /** `/`: the shopping list. Add bar on top, then the entries grouped by store. */
 export function ListPage() {
-  const { entries: savedEntries, stores, mutate, toast } = useApp();
+  const { entries: savedEntries, stores, storeById, mutate, toast } = useApp();
   const { entries, toggle } = useOptimisticChecks(savedEntries);
   const addInputRef = useRef<HTMLInputElement>(null);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [movingId, setMovingId] = useState<number | null>(null);
+  const [filterStoreId, setFilterStoreId] = useState<number | null>(null);
   // The entry that was just added or moved. Its row settles in and scrolls into view.
   const [freshId, setFreshId] = useState<number | null>(null);
   // Set while the "Clear checked" confirmation is open. The count is kept so the title holds still.
   const [clearing, setClearing] = useState<{ count: number; busy: boolean } | null>(null);
 
+  const activeFilterStore = storeById(filterStoreId) ?? null;
+  if (filterStoreId !== null && !activeFilterStore) {
+    setFilterStoreId(null);
+  }
+  const effectiveFilterId = activeFilterStore?.id ?? null;
+
   const groups = useMemo(() => groupEntries(entries, stores), [entries, stores]);
+  const filterStores = useMemo(() => {
+    const present = filterableStores(groups);
+    if (activeFilterStore && !present.some((store) => store.id === activeFilterStore.id)) {
+      return [...present, activeFilterStore].sort((a, b) =>
+        a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }) || a.id - b.id,
+      );
+    }
+    return present;
+  }, [groups, activeFilterStore]);
+  const showFilter = (groups.length >= 2 && filterStores.length >= 1) || activeFilterStore !== null;
+  const visibleGroups = useMemo(
+    () => filterGroupsByStore(groups, effectiveFilterId),
+    [groups, effectiveFilterId],
+  );
   const summary = useMemo(() => summarizeEntries(entries), [entries]);
-  const subtitle = summaryLine(summary);
+  const visibleSummary = useMemo(
+    () =>
+      effectiveFilterId === null
+        ? summary
+        : summarizeEntries(filterEntriesByStore(entries, effectiveFilterId)),
+    [entries, effectiveFilterId, summary],
+  );
+  const subtitle = summaryLine(visibleSummary);
   const editing = savedEntries.find((entry) => entry.id === editingId) ?? null;
   const moving = savedEntries.find((entry) => entry.id === movingId) ?? null;
 
@@ -97,6 +133,15 @@ export function ListPage() {
     >
       <ListAddBar inputRef={addInputRef} onAdded={(entry) => setFreshId(entry.id)} />
 
+      {showFilter ? (
+        <ListStoreFilter
+          groups={groups}
+          stores={filterStores}
+          activeStoreId={effectiveFilterId}
+          onChange={setFilterStoreId}
+        />
+      ) : null}
+
       {groups.length === 0 ? (
         <EmptyState
           id="list-empty"
@@ -109,9 +154,21 @@ export function ListPage() {
             </Button>
           }
         />
+      ) : visibleGroups.length === 0 && activeFilterStore ? (
+        <EmptyState
+          id="list-filter-empty"
+          icon="store"
+          title={`Nothing left at ${activeFilterStore.name}`}
+          message="Items for this store and Anywhere will appear here."
+          action={
+            <Button id="list-filter-show-all" onClick={() => setFilterStoreId(null)}>
+              Show all stores
+            </Button>
+          }
+        />
       ) : (
         <div className="list-groups">
-          {groups.map((group) => (
+          {visibleGroups.map((group) => (
             <ListGroupSection
               key={group.key}
               group={group}

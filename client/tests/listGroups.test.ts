@@ -3,6 +3,9 @@ import test from 'node:test';
 import type { ListEntry, Store } from '../../shared/types.js';
 import {
   applyCheckedOverrides,
+  filterEntriesByStore,
+  filterGroupsByStore,
+  filterableStores,
   groupEntries,
   summarizeEntries,
   summaryLine,
@@ -163,4 +166,39 @@ test('applyCheckedOverrides returns the same array when nothing differs', () => 
   const entries = [entry(1), entry(2, { checked: true })];
   assert.equal(applyCheckedOverrides(entries, new Map()), entries);
   assert.equal(applyCheckedOverrides(entries, new Map([[2, true]])), entries);
+});
+
+test('filterableStores returns real stores in group order without Anywhere', () => {
+  const stores = [store(1, 'Whole Foods'), store(2, 'Costco')];
+  const groups = groupEntries(
+    [entry(1), entry(2, { storeId: 1 }), entry(3, { storeId: 2 })],
+    stores,
+  );
+  assert.deepEqual(
+    filterableStores(groups).map((s) => s.name),
+    ['Costco', 'Whole Foods'],
+  );
+});
+
+test('filterGroupsByStore keeps Anywhere plus the chosen store', () => {
+  const stores = [store(1, 'Costco'), store(2, 'Target')];
+  const groups = groupEntries(
+    [entry(1), entry(2, { storeId: 1 }), entry(3, { storeId: 2 })],
+    stores,
+  );
+  assert.equal(filterGroupsByStore(groups, null), groups);
+  assert.deepEqual(
+    filterGroupsByStore(groups, 2).map((g) => g.key),
+    ['anywhere', 'store-2'],
+  );
+  assert.deepEqual(
+    filterGroupsByStore(groups, 99).map((g) => g.key),
+    ['anywhere'],
+  );
+});
+
+test('filterEntriesByStore keeps Anywhere plus the chosen store', () => {
+  const entries = [entry(1), entry(2, { storeId: 1 }), entry(3, { storeId: 2 })];
+  assert.equal(filterEntriesByStore(entries, null), entries);
+  assert.deepEqual(ids(filterEntriesByStore(entries, 1)), [1, 2]);
 });

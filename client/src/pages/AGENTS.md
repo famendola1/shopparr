@@ -13,6 +13,7 @@ The three pages of the app. Each page is one group of files that share the page'
 | `ListEntryRow.tsx` | One entry: checkbox, name with quantity and price, and the quick move button. |
 | `ListEntrySheet.tsx` | Entry editor: name, quantity, price, store, and "Remove from list". Save sends one `PATCH`. |
 | `ListMoveSheet.tsx` | Quick move: Anywhere and every store as large rows, plus a field that can create a store. |
+| `ListStoreFilter.tsx` | Horizontal store filter pills below the add bar so you can focus on one store plus Anywhere. |
 | `ListChecks.ts` | `useOptimisticChecks`: shows a check mark at once and keeps it until its request settles. |
 | `ListRowMotion.ts` | `useListRowMotion`: slides rows to their new places when a group reorders. |
 

@@ -129,3 +129,39 @@ export function applyCheckedOverrides(
   });
   return changed ? next : entries;
 }
+
+/** Real stores currently present on the list, in the same A to Z order as the groups. */
+export function filterableStores(groups: readonly ListGroup[]): Store[] {
+  const result: Store[] = [];
+  for (const group of groups) {
+    if (group.store !== null) {
+      result.push(group.store);
+    }
+  }
+  return result;
+}
+
+/**
+ * Filters list groups to a single store while keeping the Anywhere group visible,
+ * since Anywhere items can be picked up at any store. Null returns all groups.
+ */
+export function filterGroupsByStore(
+  groups: readonly ListGroup[],
+  storeId: number | null,
+): readonly ListGroup[] {
+  if (storeId === null) {
+    return groups;
+  }
+  return groups.filter((group) => group.store === null || group.store.id === storeId);
+}
+
+/** Entries belonging to `storeId` or Anywhere. Null returns all entries. */
+export function filterEntriesByStore(
+  entries: readonly ListEntry[],
+  storeId: number | null,
+): readonly ListEntry[] {
+  if (storeId === null) {
+    return entries;
+  }
+  return entries.filter((entry) => entry.storeId === null || entry.storeId === storeId);
+}
