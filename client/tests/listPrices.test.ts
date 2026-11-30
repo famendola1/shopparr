@@ -22,6 +22,8 @@ function item(links: Array<[number, number | null]>): CatalogItem {
     stores: links.map(([storeId, priceCents], i) => ({
       storeId,
       priceCents,
+      sizeValue: null,
+      sizeUnit: null,
       isDefault: i === 0,
     })),
     createdAt: CREATED,

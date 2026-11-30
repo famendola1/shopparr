@@ -67,7 +67,7 @@ appTest('adding with a store id uses that store and associates it with the item'
   assert.equal(first.body.entry.storeId, aldi.id);
   assert.equal(first.body.entry.priceCents, null);
   assert.deepEqual(first.body.state.items![0].stores, [
-    { storeId: aldi.id, priceCents: null, isDefault: true },
+    { storeId: aldi.id, priceCents: null, sizeValue: null, sizeUnit: null, isDefault: true },
   ]);
 
   // Known item, new store: a second association, the default does not move.
@@ -75,8 +75,8 @@ appTest('adding with a store id uses that store and associates it with the item'
   assert.equal(second.storeId, costco.id);
   assert.equal(second.priceCents, null);
   assert.deepEqual((await app.catalogItem('Eggs')).stores, [
-    { storeId: aldi.id, priceCents: null, isDefault: true },
-    { storeId: costco.id, priceCents: null, isDefault: false },
+    { storeId: aldi.id, priceCents: null, sizeValue: null, sizeUnit: null, isDefault: true },
+    { storeId: costco.id, priceCents: null, sizeValue: null, sizeUnit: null, isDefault: false },
   ]);
 
   // Existing association: nothing new, and the entry copies its price.
@@ -98,7 +98,7 @@ appTest('adding with storeId null goes to Anywhere even when a default exists', 
   assert.equal(entry.priceCents, null);
   // Anywhere never creates or changes associations.
   assert.deepEqual((await app.catalogItem('Bread')).stores, [
-    { storeId: aldi.id, priceCents: 249, isDefault: true },
+    { storeId: aldi.id, priceCents: 249, sizeValue: null, sizeUnit: null, isDefault: true },
   ]);
 });
 

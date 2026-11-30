@@ -21,6 +21,7 @@ Unit tests for the pure modules in `client/src/`. They run in Node with no brows
 | `itemsDraftsHelpers.ts` | Shared helpers for the two `itemsDrafts` test files. Not a test file, so the runner skips it. |
 | `storesForm.test.ts` | Store name validation, the store `PATCH` body, and the swatch initial. |
 | `storesUsage.test.ts` | Per-store usage counts, the usage lines, and the wording of the delete confirmation. |
+| `unitPrice.test.ts` | Size input sanitizing/parsing and automatic price-per-unit formatting (with and without size). |
 
 ## Rules
 

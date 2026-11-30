@@ -1,10 +1,16 @@
 import { useState, type FocusEvent, type KeyboardEvent, type MouseEvent } from 'react';
-import type { ItemStoreLink, Store } from '../../../shared/types.js';
+import { SIZE_UNITS, type ItemStoreLink, type SizeUnit, type Store } from '../../../shared/types.js';
 import { Button, IconButton } from '../components/Button';
 import { Icon } from '../components/Icon';
 import { PriceInput } from '../components/PriceInput';
 import { StoreChip } from '../components/StoreChip';
 import type { ItemsSaveStatus as SaveStatus } from '../lib/itemsDrafts';
+import {
+  formatUnitPrice,
+  parseSizeInput,
+  sanitizeSizeInput,
+  sizeToInputValue,
+} from '../lib/unitPrice';
 import { itemsDismissKeyboard } from './ItemsKeyboard';
 import { ItemsSaveStatus } from './ItemsSaveStatus';
 
@@ -13,36 +19,68 @@ export interface ItemsStoreLinkRowProps {
   store: Store;
   link: ItemStoreLink;
   /** Typed price that is not saved yet. Undefined while the field shows the saved price. */
-  draft: number | null | undefined;
+  priceDraft: number | null | undefined;
+  /** Typed size that is not saved yet. Undefined while the field shows the saved size. */
+  sizeDraft: number | null | undefined;
+  /** Chosen unit that is not saved yet. Undefined while the field shows the saved unit. */
+  unitDraft: SizeUnit | null | undefined;
+  priceStatus: SaveStatus | undefined;
+  sizeStatus: SaveStatus | undefined;
+  /** Combined save status for the row. */
   status: SaveStatus | undefined;
   onPriceEdit: (cents: number | null) => void;
   /** Save this price. Null clears it. */
   onPriceSave: (cents: number | null) => void;
+  onSizeEdit: (size: number | null) => void;
+  /** Save this size. Null clears it. */
+  onSizeSave: (size: number | null) => void;
+  /** Save this unit. Null clears it. */
+  onUnitSave: (unit: SizeUnit | null) => void;
   onMakeDefault: () => Promise<boolean>;
   onRemove: () => Promise<boolean>;
 }
 
 /**
- * One store the item is sold at, on two lines so it fits a phone: the store
- * with its default control and remove button, then the remembered price.
- * The price saves on Enter, when focus leaves the field, and when it is
- * cleared with the field's clear button.
+ * One store the item is sold at, with its default control, remove button,
+ * remembered price, optional package size and unit, and automatic price per unit.
+ * Price and size save on Enter or blur; unit saves on change.
  */
 export function ItemsStoreLinkRow({
   itemId,
   store,
   link,
-  draft,
+  priceDraft,
+  sizeDraft,
+  unitDraft,
+  priceStatus,
+  sizeStatus,
   status,
   onPriceEdit,
   onPriceSave,
+  onSizeEdit,
+  onSizeSave,
+  onUnitSave,
   onMakeDefault,
   onRemove,
 }: ItemsStoreLinkRowProps) {
   const [working, setWorking] = useState<'default' | 'remove' | null>(null);
+  // Holds raw typed size text while focused so trailing decimals (e.g. "1.") stay intact.
+  const [sizeText, setSizeText] = useState<string | null>(null);
   const baseId = `items-link-${itemId}-${store.id}`;
   const priceId = `${baseId}-price`;
-  const price = draft !== undefined ? draft : link.priceCents;
+  const sizeId = `${baseId}-size`;
+  const unitId = `${baseId}-unit`;
+
+  const price = priceDraft !== undefined ? priceDraft : link.priceCents;
+  const size = sizeDraft !== undefined ? sizeDraft : link.sizeValue;
+  const unit = unitDraft !== undefined ? unitDraft : link.sizeUnit;
+  const displayedSize = sizeText !== null ? sizeText : sizeToInputValue(size);
+  const unitPriceText = formatUnitPrice(price, size, unit);
+
+  const dirty =
+    (priceDraft !== undefined && priceDraft !== link.priceCents) ||
+    (sizeDraft !== undefined && sizeDraft !== link.sizeValue) ||
+    (unitDraft !== undefined && unitDraft !== link.sizeUnit);
 
   const run = async (kind: 'default' | 'remove', action: () => Promise<boolean>) => {
     setWorking(kind);
@@ -50,7 +88,7 @@ export function ItemsStoreLinkRow({
     setWorking(null);
   };
 
-  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+  const handlePriceKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (
       event.key === 'Enter' &&
       event.target instanceof HTMLInputElement &&
@@ -62,22 +100,45 @@ export function ItemsStoreLinkRow({
     }
   };
 
-  const handleBlur = (event: FocusEvent<HTMLDivElement>) => {
-    // Focus only moved between the input and its clear button.
+  const handlePriceBlur = (event: FocusEvent<HTMLDivElement>) => {
     if (event.currentTarget.contains(event.relatedTarget)) {
       return;
     }
-    // A failed save is not repeated just because focus moved on.
-    if (draft !== undefined && status !== 'failed') {
-      onPriceSave(draft);
+    if (priceDraft !== undefined && priceStatus !== 'failed') {
+      onPriceSave(priceDraft);
     }
   };
 
-  const handleClick = (event: MouseEvent<HTMLDivElement>) => {
-    // The clear button of PriceInput has just emptied the field. Save that at
-    // once: clearing a price is one deliberate tap, like removing a store.
+  const handlePriceClick = (event: MouseEvent<HTMLDivElement>) => {
     if (event.target instanceof Element && event.target.closest(`#${priceId}-clear`)) {
       onPriceSave(null);
+    }
+  };
+
+  const handleSizeChange = (raw: string) => {
+    const clean = sanitizeSizeInput(raw);
+    const parsed = parseSizeInput(clean);
+    if (clean !== '' && parsed === null && !clean.endsWith('.') && Number(clean) > 0) {
+      return;
+    }
+    setSizeText(clean);
+    onSizeEdit(parsed);
+  };
+
+  const handleSizeKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
+      event.preventDefault();
+      const next = parseSizeInput(sizeText ?? displayedSize);
+      setSizeText(null);
+      onSizeSave(next);
+      itemsDismissKeyboard();
+    }
+  };
+
+  const handleSizeBlur = () => {
+    setSizeText(null);
+    if (sizeDraft !== undefined && sizeStatus !== 'failed') {
+      onSizeSave(sizeDraft);
     }
   };
 
@@ -88,7 +149,10 @@ export function ItemsStoreLinkRow({
           <StoreChip store={store} />
         </span>
         {link.isDefault ? (
-          <span className="badge badge-accent items-link-default" data-testid={`${baseId}-is-default`}>
+          <span
+            className="badge badge-accent items-link-default"
+            data-testid={`${baseId}-is-default`}
+          >
             <Icon name="star" filled size={12} />
             Default
           </span>
@@ -116,12 +180,13 @@ export function ItemsStoreLinkRow({
           onClick={() => void run('remove', onRemove)}
         />
       </div>
-      <div className="items-link-price">
+
+      <div className="items-link-inputs">
         <div
           className="items-link-price-field"
-          onKeyDown={handleKeyDown}
-          onBlur={handleBlur}
-          onClick={handleClick}
+          onKeyDown={handlePriceKeyDown}
+          onBlur={handlePriceBlur}
+          onClick={handlePriceClick}
         >
           <PriceInput
             id={priceId}
@@ -132,11 +197,51 @@ export function ItemsStoreLinkRow({
             disabled={working === 'remove'}
           />
         </div>
-        <ItemsSaveStatus
-          id={`${baseId}-status`}
-          status={status}
-          dirty={draft !== undefined && draft !== link.priceCents}
-        />
+
+        <div className="input-wrap items-link-size-group">
+          <input
+            id={sizeId}
+            className="input-control items-link-size-input num"
+            type="text"
+            inputMode="decimal"
+            value={displayedSize}
+            placeholder="Size"
+            aria-label={`Size at ${store.name}`}
+            disabled={working === 'remove'}
+            onChange={(event) => handleSizeChange(event.target.value)}
+            onKeyDown={handleSizeKeyDown}
+            onBlur={handleSizeBlur}
+          />
+          <select
+            id={unitId}
+            className="items-link-unit-select"
+            value={unit ?? ''}
+            aria-label={`Size unit at ${store.name}`}
+            disabled={working === 'remove'}
+            onChange={(event) => {
+              const val = event.target.value;
+              onUnitSave(val === '' ? null : (val as SizeUnit));
+            }}
+          >
+            <option value="">unit</option>
+            {SIZE_UNITS.map((option) => (
+              <option key={option} value={option}>
+                {option}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      <div className="items-link-meta">
+        {unitPriceText ? (
+          <span className="items-link-unit-price num" data-testid={`${baseId}-unit-price`}>
+            {unitPriceText}
+          </span>
+        ) : (
+          <span />
+        )}
+        <ItemsSaveStatus id={`${baseId}-status`} status={status} dirty={dirty} />
       </div>
     </li>
   );

@@ -32,6 +32,25 @@ export const DEFAULT_QUANTITY = 1;
 export const MAX_QUANTITY = 9999;
 /** Upper bound for any price, in cents ($100,000.00). */
 export const MAX_PRICE_CENTS = 10_000_000;
+/** Upper bound for package size on a store association. */
+export const MAX_SIZE_VALUE = 100_000;
+
+/** Configurable size units for store associations. */
+export const SIZE_UNITS = [
+  'ea',
+  'oz',
+  'lb',
+  'g',
+  'kg',
+  'fl oz',
+  'ml',
+  'L',
+  'gal',
+  'ct',
+  'pack',
+] as const;
+
+export type SizeUnit = (typeof SIZE_UNITS)[number];
 
 export interface Store {
   id: number;
@@ -45,6 +64,10 @@ export interface ItemStoreLink {
   storeId: number;
   /** Remembered unit price at this store, in cents. Null when unknown. */
   priceCents: number | null;
+  /** Optional package size (for example 64 for "64 oz"). Null when unset. */
+  sizeValue: number | null;
+  /** Unit for `sizeValue` (for example "oz"). Null when unset. */
+  sizeUnit: SizeUnit | null;
   /**
    * True for the store new list entries of this item go to by default. It
    * starts as the first store ever associated with the item.
@@ -158,6 +181,10 @@ export interface UpdateItemRequest {
 export interface PutItemStoreRequest {
   /** Omit to leave the price as is. Null removes the price. */
   priceCents?: number | null;
+  /** Omit to leave the size as is. Null removes the size. */
+  sizeValue?: number | null;
+  /** Omit to leave the unit as is. Null removes the unit. */
+  sizeUnit?: SizeUnit | null;
   /** Pass true to make this store the item's default. */
   isDefault?: true;
 }
@@ -212,4 +239,8 @@ export function nameKey(raw: string): string {
 
 export function isStoreColor(value: unknown): value is StoreColor {
   return typeof value === 'string' && (STORE_COLORS as readonly string[]).includes(value);
+}
+
+export function isSizeUnit(value: unknown): value is SizeUnit {
+  return typeof value === 'string' && (SIZE_UNITS as readonly string[]).includes(value);
 }

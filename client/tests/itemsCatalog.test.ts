@@ -19,7 +19,7 @@ function item(id: number, name: string, storeIds: number[] = []): CatalogItem {
   return {
     id,
     name,
-    stores: storeIds.map((storeId, index) => ({ storeId, priceCents: null, isDefault: index === 0 })),
+    stores: storeIds.map((storeId, index) => ({ storeId, priceCents: null, sizeValue: null, sizeUnit: null, isDefault: index === 0 })),
     createdAt: CREATED,
   };
 }

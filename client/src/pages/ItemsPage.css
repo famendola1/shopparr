@@ -133,21 +133,69 @@
   font-size: 13px;
 }
 
-/* Line 2: the price field, then whether it is saved. */
-.items-link-price {
+/* Line 2: price and optional size + unit side by side. */
+.items-link-inputs {
   display: flex;
-  align-items: center;
-  gap: var(--space-3);
+  align-items: stretch;
+  gap: var(--space-2);
 }
 
 .items-link-price-field {
-  flex: 0 1 176px;
+  flex: 1 1 0;
   min-width: 0;
 }
 
-.items-save-status {
+.items-link-size-group {
+  flex: 1.15 1 0;
+  min-width: 0;
+  padding: 0;
+  gap: 0;
+}
+
+.items-link-size-input {
   flex: 1 1 0;
   min-width: 0;
+  padding: 0 var(--space-2) 0 var(--space-3);
+}
+
+.items-link-unit-select {
+  flex: none;
+  height: 100%;
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-left: 1px solid var(--hairline);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  background: transparent;
+  color: var(--text-2);
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 550;
+  cursor: pointer;
+}
+
+.items-link-unit-select:focus {
+  outline: none;
+  color: var(--text);
+}
+
+/* Line 3: automatic price per unit and save status. */
+.items-link-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 20px;
+}
+
+.items-link-unit-price {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.items-save-status {
+  flex: none;
   font-size: 13px;
   font-weight: 550;
   color: var(--text-3);

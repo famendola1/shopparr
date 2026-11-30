@@ -3,12 +3,16 @@ import {
   DEFAULT_QUANTITY,
   MAX_PRICE_CENTS,
   MAX_QUANTITY,
+  MAX_SIZE_VALUE,
   NAME_MAX_LENGTH,
   NOTE_MAX_LENGTH,
+  SIZE_UNITS,
   STORE_COLORS,
+  isSizeUnit,
   isStoreColor,
   nameKey,
   normalizeName,
+  type SizeUnit,
   type StoreColor,
 } from '../../shared/types.js';
 import { HttpError } from './httpHelpers.js';
@@ -46,6 +50,8 @@ export interface UpdateItemInput {
 
 export interface PutItemStoreInput {
   priceCents?: number | null;
+  sizeValue?: number | null;
+  sizeUnit?: SizeUnit | null;
   isDefault?: true;
 }
 
@@ -212,11 +218,33 @@ export function parseUpdateItem(raw: unknown): UpdateItemInput {
   return { name: parseName(body.name, 'Item') };
 }
 
+function parseSizeValue(raw: unknown): number | null {
+  if (raw === null) return null;
+  if (typeof raw !== 'number' || !Number.isFinite(raw)) {
+    badRequest('Size must be a number or null.');
+  }
+  const rounded = Math.round((raw + Number.EPSILON) * 1000) / 1000;
+  if (rounded <= 0 || rounded > MAX_SIZE_VALUE) {
+    badRequest(`Size must be more than 0 and at most ${MAX_SIZE_VALUE}.`);
+  }
+  return rounded;
+}
+
+function parseSizeUnit(raw: unknown): SizeUnit | null {
+  if (raw === null) return null;
+  if (!isSizeUnit(raw)) {
+    badRequest(`Unit must be one of: ${SIZE_UNITS.join(', ')}.`);
+  }
+  return raw;
+}
+
 /** An empty body is valid here: it only makes sure the association exists. */
 export function parsePutItemStore(raw: unknown): PutItemStoreInput {
   const body = requireObject(raw ?? {});
   const input: PutItemStoreInput = {};
   if (has(body, 'priceCents')) input.priceCents = parsePriceCents(body.priceCents);
+  if (has(body, 'sizeValue')) input.sizeValue = parseSizeValue(body.sizeValue);
+  if (has(body, 'sizeUnit')) input.sizeUnit = parseSizeUnit(body.sizeUnit);
   if (has(body, 'isDefault')) {
     if (body.isDefault !== true) {
       badRequest('isDefault can only be true. To change the default, mark another store.');

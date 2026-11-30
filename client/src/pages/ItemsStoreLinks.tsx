@@ -42,10 +42,17 @@ export function ItemsStoreLinks({ item, editor }: ItemsStoreLinksProps) {
                 itemId={item.id}
                 store={store}
                 link={link}
-                draft={editor.priceDraft(link.storeId)}
-                status={editor.priceStatus(link.storeId)}
+                priceDraft={editor.priceDraft(link.storeId)}
+                sizeDraft={editor.sizeDraft(link.storeId)}
+                unitDraft={editor.unitDraft(link.storeId)}
+                priceStatus={editor.priceStatus(link.storeId)}
+                sizeStatus={editor.sizeStatus(link.storeId)}
+                status={editor.linkStatus(link.storeId)}
                 onPriceEdit={(cents) => editor.editPrice(link.storeId, cents)}
                 onPriceSave={(cents) => void editor.savePrice(link, cents)}
+                onSizeEdit={(size) => editor.editSize(link.storeId, size)}
+                onSizeSave={(size) => void editor.saveSize(link, size)}
+                onUnitSave={(unit) => void editor.saveUnit(link, unit)}
                 onMakeDefault={() => editor.makeDefault(link.storeId)}
                 onRemove={() => editor.removeStore(link.storeId)}
               />

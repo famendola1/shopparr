@@ -21,6 +21,7 @@ Small pure functions with no React and no CSS, so `client/tests/` can run them i
 | `itemsDrafts.ts` | Draft store and one-at-a-time queue for item sheet fields that save by themselves. |
 | `storesForm.ts` | Store name validation, the store `PATCH` body with only changed fields, and the swatch initial. |
 | `storesUsage.ts` | Counts items and list entries per store, and words the usage lines and the delete confirmation. |
+| `unitPrice.ts` | Size input parsing and automatic price-per-unit formatting for store associations. |
 
 ## What pages should use
 

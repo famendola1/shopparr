@@ -10,7 +10,7 @@ import {
 } from '../src/lib/storesUsage.ts';
 
 const item = (...storeIds: number[]) => ({
-  stores: storeIds.map((storeId, index) => ({ storeId, priceCents: null, isDefault: index === 0 })),
+  stores: storeIds.map((storeId, index) => ({ storeId, priceCents: null, sizeValue: null, sizeUnit: null, isDefault: index === 0 })),
 });
 const entry = (storeId: number | null) => ({ storeId });
 

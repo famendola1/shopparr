@@ -214,11 +214,11 @@ appTest('deleting a store removes associations, re-picks defaults and frees entr
   // Associations with Aldi are gone. The oldest one left becomes the default.
   const byName = new Map(state.items!.map((i) => [i.name, i.stores]));
   assert.deepEqual(byName.get('Milk'), [
-    { storeId: costco.id, priceCents: 250, isDefault: true },
-    { storeId: lidl.id, priceCents: 275, isDefault: false },
+    { storeId: costco.id, priceCents: 250, sizeValue: null, sizeUnit: null, isDefault: true },
+    { storeId: lidl.id, priceCents: 275, sizeValue: null, sizeUnit: null, isDefault: false },
   ]);
   assert.deepEqual(byName.get('Eggs'), []);
-  assert.deepEqual(byName.get('Tea'), [{ storeId: costco.id, priceCents: null, isDefault: true }]);
+  assert.deepEqual(byName.get('Tea'), [{ storeId: costco.id, priceCents: null, sizeValue: null, sizeUnit: null, isDefault: true }]);
 
   // Aldi's entries move to Anywhere and keep price, quantity and checked state.
   assert.deepEqual(state.entries, [

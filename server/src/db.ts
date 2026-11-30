@@ -74,6 +74,13 @@ export class ShopparrDatabase {
     if (!entryCols.some((col) => col.name === 'note')) {
       this.db.exec("ALTER TABLE entries ADD COLUMN note TEXT NOT NULL DEFAULT '';");
     }
+    const linkCols = this.all<{ name: string }>('PRAGMA table_info(item_stores)');
+    if (!linkCols.some((col) => col.name === 'size_value')) {
+      this.db.exec('ALTER TABLE item_stores ADD COLUMN size_value REAL;');
+    }
+    if (!linkCols.some((col) => col.name === 'size_unit')) {
+      this.db.exec('ALTER TABLE item_stores ADD COLUMN size_unit TEXT;');
+    }
   }
 
   close(): void {
@@ -316,6 +323,12 @@ export class ShopparrDatabase {
 
       if (input.priceCents !== undefined) {
         this.run('UPDATE item_stores SET price_cents = ? WHERE id = ?', input.priceCents, link.id);
+      }
+      if (input.sizeValue !== undefined) {
+        this.run('UPDATE item_stores SET size_value = ? WHERE id = ?', input.sizeValue, link.id);
+      }
+      if (input.sizeUnit !== undefined) {
+        this.run('UPDATE item_stores SET size_unit = ? WHERE id = ?', input.sizeUnit, link.id);
       }
       if (input.isDefault && link.is_default !== 1) {
         // Clear first: the partial unique index allows one default per item.

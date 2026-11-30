@@ -14,8 +14,8 @@ function item(name: string, stores: ItemStoreLink[] = []): CatalogItem {
   return { id: 1, name, stores, createdAt: '2026-01-01T00:00:00.000Z' };
 }
 
-const costco: ItemStoreLink = { storeId: 2, priceCents: 389, isDefault: true };
-const target: ItemStoreLink = { storeId: 5, priceCents: null, isDefault: false };
+const costco: ItemStoreLink = { storeId: 2, priceCents: 389, sizeValue: null, sizeUnit: null, isDefault: true };
+const target: ItemStoreLink = { storeId: 5, priceCents: null, sizeValue: null, sizeUnit: null, isDefault: false };
 const milk = item('Milk', [costco, target]);
 const salt = item('Salt');
 

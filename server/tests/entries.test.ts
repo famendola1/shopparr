@@ -59,16 +59,16 @@ appTest('moving an entry to a real store associates that store with the item', a
   assert.equal(res.body.entry.storeId, lidl.id);
   const links = res.body.state.items!.find((i) => i.id === item.id)!.stores;
   assert.deepEqual(links, [
-    { storeId: aldi.id, priceCents: 300, isDefault: true },
-    { storeId: costco.id, priceCents: 250, isDefault: false },
-    { storeId: lidl.id, priceCents: null, isDefault: false },
+    { storeId: aldi.id, priceCents: 300, sizeValue: null, sizeUnit: null, isDefault: true },
+    { storeId: costco.id, priceCents: 250, sizeValue: null, sizeUnit: null, isDefault: false },
+    { storeId: lidl.id, priceCents: null, sizeValue: null, sizeUnit: null, isDefault: false },
   ]);
 
   // The first association an item ever gets through a move becomes its default.
   const tea = await app.add('Tea');
   await app.patchEntry(tea.id, { storeId: costco.id });
   assert.deepEqual((await app.catalogItem('Tea')).stores, [
-    { storeId: costco.id, priceCents: null, isDefault: true },
+    { storeId: costco.id, priceCents: null, sizeValue: null, sizeUnit: null, isDefault: true },
   ]);
 
   // Moving to Anywhere never touches the catalog.

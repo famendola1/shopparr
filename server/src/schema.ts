@@ -3,6 +3,7 @@ import {
   type CatalogItem,
   type ItemStoreLink,
   type ListEntry,
+  type SizeUnit,
   type Store,
   type StoreColor,
 } from '../../shared/types.js';
@@ -39,6 +40,8 @@ export const SCHEMA_SQL = `
     item_id INTEGER NOT NULL REFERENCES items(id) ON DELETE CASCADE,
     store_id INTEGER NOT NULL REFERENCES stores(id) ON DELETE CASCADE,
     price_cents INTEGER,
+    size_value REAL,
+    size_unit TEXT,
     is_default INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL,
     UNIQUE (item_id, store_id)
@@ -85,6 +88,8 @@ export interface LinkRow {
   item_id: number;
   store_id: number;
   price_cents: number | null;
+  size_value: number | null;
+  size_unit: string | null;
   is_default: number;
 }
 
@@ -114,6 +119,8 @@ function toLink(row: LinkRow): ItemStoreLink {
   return {
     storeId: row.store_id,
     priceCents: row.price_cents,
+    sizeValue: row.size_value,
+    sizeUnit: (row.size_unit as SizeUnit | null) ?? null,
     isDefault: row.is_default === 1,
   };
 }

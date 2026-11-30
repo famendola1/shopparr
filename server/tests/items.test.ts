@@ -139,7 +139,7 @@ appTest('PUT /api/items/:id/stores/:storeId creates the association, then update
   assert.deepEqual(Object.keys(created.body).sort(), ['item', 'state']);
   assertPatchKeys(created.body.state, ['items']);
   assert.deepEqual(created.body.item.stores, [
-    { storeId: aldi.id, priceCents: null, isDefault: true },
+    { storeId: aldi.id, priceCents: null, sizeValue: null, sizeUnit: null, isDefault: true },
   ]);
   assert.deepEqual(created.body.state.items, [created.body.item]);
 
@@ -158,8 +158,8 @@ appTest('PUT /api/items/:id/stores/:storeId creates the association, then update
   const costco = await app.store('Costco');
   const both = await app.link(item.id, costco.id, { priceCents: 299 });
   assert.deepEqual(both.stores, [
-    { storeId: aldi.id, priceCents: null, isDefault: true },
-    { storeId: costco.id, priceCents: 299, isDefault: false },
+    { storeId: aldi.id, priceCents: null, sizeValue: null, sizeUnit: null, isDefault: true },
+    { storeId: costco.id, priceCents: 299, sizeValue: null, sizeUnit: null, isDefault: false },
   ]);
   assert.equal((await app.state()).entries.length, 0);
 });
@@ -234,9 +234,9 @@ appTest('the default store is the first association and can be changed', async (
   assertPatchKeys(res.body.state, ['items']);
   stores = res.body.item.stores;
   assert.deepEqual(stores, [
-    { storeId: c.id, priceCents: null, isDefault: true },
-    { storeId: b.id, priceCents: null, isDefault: false },
-    { storeId: a.id, priceCents: 100, isDefault: false },
+    { storeId: c.id, priceCents: null, sizeValue: null, sizeUnit: null, isDefault: true },
+    { storeId: b.id, priceCents: null, sizeValue: null, sizeUnit: null, isDefault: false },
+    { storeId: a.id, priceCents: 100, sizeValue: null, sizeUnit: null, isDefault: false },
   ]);
   assert.deepEqual(res.body.state.items![0].stores, stores);
   assert.deepEqual((await app.state()).items[0].stores, stores);
@@ -279,8 +279,8 @@ appTest('removing the default association promotes the oldest one left', async (
   assert.deepEqual(Object.keys(res.body).sort(), ['item', 'state']);
   assertPatchKeys(res.body.state, ['items']);
   assert.deepEqual(res.body.item.stores, [
-    { storeId: a.id, priceCents: null, isDefault: true },
-    { storeId: b.id, priceCents: 200, isDefault: false },
+    { storeId: a.id, priceCents: null, sizeValue: null, sizeUnit: null, isDefault: true },
+    { storeId: b.id, priceCents: 200, sizeValue: null, sizeUnit: null, isDefault: false },
   ]);
 
   // Put C back (now the newest), make it the default, then remove it:
@@ -288,13 +288,13 @@ appTest('removing the default association promotes the oldest one left', async (
   await app.link(item.id, c.id, { isDefault: true });
   res = await remove(c.id);
   assert.deepEqual(res.body.item.stores, [
-    { storeId: a.id, priceCents: null, isDefault: true },
-    { storeId: b.id, priceCents: 200, isDefault: false },
+    { storeId: a.id, priceCents: null, sizeValue: null, sizeUnit: null, isDefault: true },
+    { storeId: b.id, priceCents: 200, sizeValue: null, sizeUnit: null, isDefault: false },
   ]);
 
   // Remove the default A: B is all that is left.
   res = await remove(a.id);
-  assert.deepEqual(res.body.item.stores, [{ storeId: b.id, priceCents: 200, isDefault: true }]);
+  assert.deepEqual(res.body.item.stores, [{ storeId: b.id, priceCents: 200, sizeValue: null, sizeUnit: null, isDefault: true }]);
   assert.equal((await app.add('Milk')).storeId, b.id);
 
   // Remove the last one: no default at all.
@@ -305,13 +305,13 @@ appTest('removing the default association promotes the oldest one left', async (
   // Other items and the stores themselves were never touched.
   const state = await app.state();
   assert.deepEqual(state.items.find((i) => i.id === other.id)!.stores, [
-    { storeId: a.id, priceCents: null, isDefault: true },
+    { storeId: a.id, priceCents: null, sizeValue: null, sizeUnit: null, isDefault: true },
   ]);
   assert.equal(state.stores.length, 3);
 
   // Associating again starts over: the first one is the default.
   assert.deepEqual((await app.link(item.id, c.id)).stores, [
-    { storeId: c.id, priceCents: null, isDefault: true },
+    { storeId: c.id, priceCents: null, sizeValue: null, sizeUnit: null, isDefault: true },
   ]);
 });
 
@@ -342,6 +342,44 @@ appTest('DELETE association is a 404 for unknown ids and missing associations', 
   // Both exist, but they are not associated.
   await app.fail('DELETE', `/api/items/${item.id}/stores/${costco.id}`, 404);
   assert.deepEqual((await app.catalogItem('Milk')).stores, [
-    { storeId: aldi.id, priceCents: null, isDefault: true },
+    { storeId: aldi.id, priceCents: null, sizeValue: null, sizeUnit: null, isDefault: true },
   ]);
+});
+
+appTest('store association sizeValue and sizeUnit can be set, updated, cleared, and validated', async (app) => {
+  const costco = await app.store('Costco');
+  const item = await app.item('Oat milk');
+
+  let updated = await app.link(item.id, costco.id, {
+    priceCents: 899,
+    sizeValue: 64,
+    sizeUnit: 'fl oz',
+  });
+  assert.deepEqual(updated.stores, [
+    { storeId: costco.id, priceCents: 899, sizeValue: 64, sizeUnit: 'fl oz', isDefault: true },
+  ]);
+
+  // Omitting sizeValue/sizeUnit leaves them untouched.
+  updated = await app.link(item.id, costco.id, { priceCents: 949 });
+  assert.deepEqual(updated.stores, [
+    { storeId: costco.id, priceCents: 949, sizeValue: 64, sizeUnit: 'fl oz', isDefault: true },
+  ]);
+
+  // Clearing with null.
+  updated = await app.link(item.id, costco.id, { sizeValue: null, sizeUnit: null });
+  assert.deepEqual(updated.stores, [
+    { storeId: costco.id, priceCents: 949, sizeValue: null, sizeUnit: null, isDefault: true },
+  ]);
+
+  // Validation errors.
+  for (const bad of [
+    { sizeValue: 0 },
+    { sizeValue: -5 },
+    { sizeValue: 100_001 },
+    { sizeValue: '64' },
+    { sizeUnit: 'bushels' },
+    { sizeUnit: 12 },
+  ]) {
+    await app.fail('PUT', `/api/items/${item.id}/stores/${costco.id}`, 400, bad);
+  }
 });
